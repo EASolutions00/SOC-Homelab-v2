@@ -1,0 +1,20 @@
+# Step 2f: Create .gitignore with correct name (NO extension)
+@"
+# Credentials — NEVER commit
+Lab-Secrets-OFFLINE.txt
+*.credentials
+*.secret
+
+# OS artifacts
+Thumbs.db
+.DS_Store
+
+# IDE / editor
+.vscode/
+*.swp
+*.swo
+
+# Temporary
+*.tmp
+*.bak
+"@ | Out-File -FilePath ".gitignore" -Encoding utf8
