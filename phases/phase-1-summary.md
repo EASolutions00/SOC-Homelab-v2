@@ -43,3 +43,110 @@
 
 ### Note
 - Enterprise repository warning present — will be addressed in a later step
+
+## Step 2 — Configure the 500 GB HDD as Proxmox Storage
+
+### Objective
+Wipe the old v1 HDD, create a clean filesystem, mount it permanently, and register it as Proxmox storage — creating a two-disk storage architecture that prevents the thin pool exhaustion from v1.
+
+### HDD Inspection (Before Wipe)
+
+Old v1 partition found:
+- Partition: `/dev/sda1` (465.8 GiB, ext4)
+- Old UUID: `7e043ae4-82cc-4c57-9a87-12bcb84e0d94`
+- Mounted read-only at `/mnt` for inspection
+
+Contents found:
+| Directory | Size | Contents |
+|-----------|------|----------|
+| dump | 4K | Empty |
+| images | 4K | Empty |
+| lost+found | 16K | Filesystem recovery (normal) |
+| private | 4K | Empty |
+| snippets | 4K | Empty |
+| template/cache | 4K | Empty |
+| template/iso | 13 GB | Old v1 ISOs |
+
+ISO files found on old HDD:
+| File | Size |
+|------|------|
+| OPNsense-26.1.2-dvd-amd64.iso | 2.1 GB |
+| ubuntu-24.04.4-live-server-amd64.iso | 3.2 GB |
+| virtio-win-0.1.285.iso | 754 MB |
+| WIn11_Enterprise_en-us_26200.6584.250915-1905.25h2_ge_release_svc_refresh.iso | 6.7 GB |
+
+**Decision:** All ISOs already exist on main PC in `D:\SOC-Homelab-v2\isos\`. Nothing unique on HDD. Safe to wipe.
+
+### Wipe and Partition
+
+1. Unmounted inspection mount: `umount /mnt`
+2. Wiped all disk signatures: `wipefs -a /dev/sda`
+   - Removed: GPT header, GPT backup, PMBR signature
+3. Created new GPT partition table and partition via `fdisk /dev/sda`:
+   - `g` — new GPT label (GUID: 99BCCBD0-813D-498D-A5A0-11C12AEDBD68)
+   - `n` — new partition 1, full disk (465.8 GiB)
+   - `Y` — removed old ext4 signature
+   - `w` — wrote changes to disk
+
+### Format
+
+- Command: `mkfs.ext4 /dev/sda1`
+- Block size: 4K
+- Total blocks: 122,096,384
+- Inodes: 30,531,584
+- Journal: 262,144 blocks (~1 GB)
+- **New UUID: `9d1cb552-b026-4ba4-a528-353571e4d6cf`**
+
+### Mount
+
+- Mount point created: `mkdir -p /mnt/pve/hdd-store`
+- Mounted: `mount /dev/sda1 /mnt/pve/hdd-store`
+- Verified: `df -h` showed 458 GB total, 435 GB available, 1% used
+
+### fstab Entry (Permanent Mount)
+
+- Backed up fstab: `cp /etc/fstab /etc/fstab.bak`
+- Added line: UUID=9d1cb552-b026-4ba4-a528-353571e4d6cf /mnt/pve/hdd-store ext4 defaults 0 2
+- **Tested before reboot:**
+- `umount /mnt/pve/hdd-store` — unmounted successfully
+- `df -h` — confirmed fallback to root filesystem
+- `mount -a` — remounted from fstab alone
+- `df -h` — confirmed `/dev/sda1` returned at `/mnt/pve/hdd-store`
+- `systemctl daemon-reload` — synced systemd with new fstab
+
+### Proxmox Storage Registration
+
+- Command: `pvesm add dir hdd-store --path /mnt/pve/hdd-store --content images,iso,backup,snippets,vztmpl`
+- Verified from CLI: `pvesm status` — hdd-store active, ~458 GB total, 0.00% used
+- Verified from Web UI: Datacenter → Storage → hdd-store visible with correct type, content, and path
+
+### Final Storage Architecture
+
+| Storage | Type | Location | Total | Available | Purpose |
+|---------|------|----------|-------|-----------|---------|
+| local | Directory | NVMe | ~68 GB | ~60 GB | ISOs, templates, backups (fast) |
+| local-lvm | LVM-Thin | NVMe | 151.26 GB | 151.26 GB | Always-on VM disks (FW-01, SOC-01, IR-01, DOC-01) |
+| hdd-store | Directory | HDD | ~458 GB | ~435 GB | On-demand VM disks (DC-01, WS-01, WS-02, ATK-01), ISOs, backups |
+
+### Issues Resolved
+
+| # | Problem | Cause | Fix |
+|---|---------|-------|-----|
+| 1 | `parted: command not found` | `parted` not included in default Proxmox 9.1 install | Used `fdisk` instead — universally available on all Linux systems |
+| 2 | `mount -a` systemd hint: "your fstab has been modified but systemd still uses the old version" | systemd caches mount units and doesn't auto-detect fstab changes | Ran `systemctl daemon-reload` to sync systemd with updated fstab |
+
+### Verification Checklist
+
+- [x] Old HDD inspected before wiping (13 GB ISOs, all duplicates of main PC copies)
+- [x] Disk signatures wiped (`wipefs -a`)
+- [x] New GPT partition table created (`fdisk`)
+- [x] Fresh ext4 filesystem formatted (`mkfs.ext4`)
+- [x] New UUID assigned: `9d1cb552-b026-4ba4-a528-353571e4d6cf`
+- [x] Mount point created at `/mnt/pve/hdd-store`
+- [x] fstab entry added and tested with `mount -a`
+- [x] systemd synced with `systemctl daemon-reload`
+- [x] Registered as Proxmox storage via `pvesm add`
+- [x] Verified from CLI (`pvesm status`) — active, correct size
+- [x] Verified from Web UI (Datacenter → Storage) — correct type, content, path
+
+
