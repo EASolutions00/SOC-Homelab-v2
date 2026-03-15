@@ -149,4 +149,137 @@ ISO files found on old HDD:
 - [x] Verified from CLI (`pvesm status`) — active, correct size
 - [x] Verified from Web UI (Datacenter → Storage) — correct type, content, path
 
+## Step 3 — Create vmbr1 (Lab LAN Bridge)
+
+### Objective
+Create the isolated Lab LAN bridge so VMs on 10.10.10.0/24 can communicate without direct access to the Home LAN.
+
+### Bridge Configuration
+
+| Setting | vmbr0 (Home LAN) | vmbr1 (Lab LAN) |
+|---------|------------------|------------------|
+| Type | Linux Bridge | Linux Bridge |
+| Autostart | Yes | Yes |
+| Physical NIC | nic0 | none (internal-only) |
+| CIDR | 192.168.58.29/24 | none (Proxmox doesn't participate) |
+| Gateway | 192.168.58.1 | none |
+| Comment | — | Lab LAN - isolated 10.10.10.0/24 |
+
+### Configuration in `/etc/network/interfaces`
+auto vmbr1 iface vmbr1 inet manual bridge-ports none bridge-stp off bridge-fd 0 #Lab LAN - isolated 10.10.10.0/24
+
+### Verification
+- Web UI: Datacenter → Storage → vmbr1 visible with correct type and settings
+- CLI: `cat /etc/network/interfaces` confirmed vmbr1 written to disk
+- Active status: "No" — expected, no VMs connected yet; will become active when FW-01 starts
+
+### Issues Resolved
+
+| # | Problem | Cause | Fix |
+|---|---------|-------|-----|
+| 1 | First `cat /etc/network/interfaces` showed no vmbr1 | Configuration created in web UI but "Apply Configuration" not yet clicked | Clicked "Apply Configuration" banner in web UI, re-verified file |
+
+### Key Design Decisions
+- **No IP on vmbr1:** Proxmox creates the virtual switch but doesn't join the Lab LAN — the only path between vmbr0 and vmbr1 will be through OPNsense (FW-01)
+- **No physical NIC:** vmbr1 is internal-only — Lab LAN traffic never touches the physical network directly
+- **Autostart enabled:** Bridge starts on every boot without manual intervention
+
+---
+
+## Step 4 — Update Proxmox and Verify System Basics
+
+### Objective
+Configure free repositories, update all packages, and verify time sync, hostname, and system identity before creating any VMs.
+
+### Repository Configuration
+
+#### Before (Default Proxmox Install)
+| Repository File | Status | Problem |
+|----------------|--------|---------|
+| `pve-enterprise.sources` | Active | Requires paid subscription — `apt update` would fail |
+| `ceph.sources` | Active | Requires paid subscription — `apt update` would fail |
+| `debian.sources` | Active | Fine — provides base Debian packages |
+
+#### After (Configured for Free Use)
+| Repository File | Status | Action Taken |
+|----------------|--------|-------------|
+| `pve-enterprise.sources` | Disabled | Added `Enabled: no` as first line |
+| `pve-enterprise.sources.bak` | Backup | Created before modifying |
+| `ceph.sources` | Disabled | Added `Enabled: no` as first line |
+| `ceph.sources.bak` | Backup | Created before modifying |
+| `debian.sources` | Active | No changes needed |
+| `pve-no-subscription.sources` | **Active (new)** | Created — points to `download.proxmox.com` |
+
+#### No-Subscription Repository Contents
+Types: deb URIs: http://download.proxmox.com/debian/pve Suites: trixie Components: pve-no-subscription Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
+
+### Package Update
+- `apt update` — no errors, no subscription warnings
+- `apt dist-upgrade` — all packages updated, no reboot required
+
+### System Verification
+
+| Check | Result |
+|-------|--------|
+| NTP service | Active |
+| Clock synchronized | Yes |
+| Time zone | Asia/Manila (PST, +0800) |
+| RTC in local TZ | No (stores UTC — correct) |
+| Hostname | pve-01 |
+| Operating System | Debian GNU/Linux 13 (trixie) |
+| Kernel | Linux 6.17.2-1-pve |
+| Hardware | Dell OptiPlex 3090 |
+| Proxmox VE | 9.1.0 |
+| pve-manager | 9.1.6 |
+| pve-qemu-kvm | 10.1.2-7 |
+| swtpm | 0.8.0+pve3 (software TPM for Windows 11) |
+
+---
+
+## Step 5 — Phase 1 Final Verification
+
+### All Phase 1 Deliverables Confirmed
+
+| Requirement | Status | Evidence |
+|-------------|--------|----------|
+| Fresh Proxmox install | ✅ | `pveversion -v` shows 9.1.0 clean |
+| Time sync | ✅ | NTP active, clock synchronized |
+| Hostname | ✅ | `pve-01` |
+| Bridge mapping | ✅ | vmbr0 (Home LAN) + vmbr1 (Lab LAN) in `/etc/network/interfaces` |
+| Storage visibility | ✅ | `local`, `local-lvm`, `hdd-store` all active in `pvesm status` |
+| Guest agent support plan | ✅ | `qemu-server` 9.1.4 installed, agent will be installed per-VM |
+| Backup target visibility | ✅ | `hdd-store` accepts `backup` content type |
+| All packages updated | ✅ | `apt dist-upgrade` clean, no reboot required |
+| VM ID convention defined | ✅ | 100-149 infra, 200-249 enterprise, 300-349 temporary |
+
+### Final Storage Architecture
+
+| Storage | Type | Location | Total | Available | Purpose |
+|---------|------|----------|-------|-----------|---------|
+| local | Directory | NVMe | ~68 GB | ~60 GB | ISOs, templates, backups (fast) |
+| local-lvm | LVM-Thin | NVMe | 151.26 GB | 151.26 GB | Always-on VM disks (FW-01, SOC-01, IR-01, DOC-01) |
+| hdd-store | Directory | HDD | ~458 GB | ~435 GB | On-demand VM disks (DC-01, WS-01, WS-02, ATK-01), ISOs, backups |
+
+### Final Network Architecture
+
+| Bridge | Role | Physical NIC | Proxmox IP | Persistent |
+|--------|------|-------------|------------|------------|
+| vmbr0 | Home LAN (192.168.58.0/24) | nic0 | 192.168.58.29/24 | ✅ |
+| vmbr1 | Lab LAN (10.10.10.0/24) | none (internal) | none | ✅ |
+
+### Git Commit History (Phase 1)
+
+| Commit | Message |
+|--------|---------|
+| `0feebe0` | Phase 1 Step 1: Fresh Proxmox verified — storage, network, bridges, SSH confirmed |
+| `27e67cd` | Phase 1 Step 2: HDD wiped, formatted ext4, mounted, fstab tested, registered as Proxmox storage |
+| Current | Phase 1 Steps 3-5: vmbr1 created, repos configured, system updated, Phase 1 verified complete |
+
+---
+
+## Phase 1 — Complete ✅
+
+The hypervisor platform is clean, updated, and verified. Two-disk storage architecture prevents v1 thin pool exhaustion. Two-bridge network design provides segmentation foundation. All configuration is persistent across reboots. Ready for Phase 2 — Build the network perimeter (FW-01).
+
+
 
