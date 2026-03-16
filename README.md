@@ -31,9 +31,9 @@ By the end of this project, I can confidently explain:
 | VM | OS | IP | Role | State |
 |----|----|----|------|-------|
 | FW-01 | OPNsense | WAN: DHCP / LAN: 10.10.10.1 | Firewall / Router | Always-on |
-| SOC-01 | Ubuntu Server | 192.168.58.60 | Wazuh SIEM/XDR | Always-on |
-| IR-01 | Ubuntu Server | 192.168.58.61 | Velociraptor DFIR | Always-on |
-| DOC-01 | Ubuntu Server | 192.168.58.62 | BookStack Documentation | Always-on |
+| SOC-01 | Ubuntu Server 24.04 | 192.168.58.60 | Wazuh SIEM/XDR | Always-on |
+| IR-01 | Ubuntu Server 24.04 | 192.168.58.61 | Velociraptor DFIR | Always-on |
+| DOC-01 | Ubuntu Server 24.04 | 192.168.58.62 | BookStack Documentation | Always-on |
 | DC-01 | Windows Server 2022 | 10.10.10.5 | AD DS + DNS (corp.lab) | On-demand |
 | WS-01 | Windows 11 Enterprise | 10.10.10.10 | Domain workstation | On-demand |
 | WS-02 | Windows 11 Enterprise | 10.10.10.11 | Domain workstation | On-demand |
@@ -49,8 +49,8 @@ By the end of this project, I can confidently explain:
 | Tool | Purpose | Host |
 |------|---------|------|
 | OPNsense | Network segmentation, firewall logs | FW-01 |
-| Wazuh | SIEM / XDR / centralized log analysis | SOC-01 |
-| Velociraptor | DFIR / endpoint evidence collection | IR-01 |
+| Wazuh 4.11 | SIEM / XDR / centralized log analysis | SOC-01 |
+| Velociraptor 0.75.6 | DFIR / endpoint evidence collection | IR-01 |
 | BookStack | Documentation / runbooks / case notes | DOC-01 |
 | Sysmon | Endpoint telemetry (process, network, file) | WS-01, WS-02, DC-01 |
 | Windows Audit Policies | Authentication, privilege, and process events | WS-01, WS-02, DC-01 |
@@ -59,10 +59,10 @@ By the end of this project, I can confidently explain:
 
 | Phase | Description | Status |
 |-------|-------------|--------|
-| Phase 0 | Define scope, structure, design documents | 🔄 In Progress |
-| Phase 1 | Proxmox platform + storage + networking | 📋 Planned |
-| Phase 2 | OPNsense firewall and network perimeter | 📋 Planned |
-| Phase 3 | SOC tools — Wazuh, Velociraptor, BookStack | 📋 Planned |
+| Phase 0 | Define scope, structure, design documents | ✅ Complete |
+| Phase 1 | Proxmox platform + storage + networking | ✅ Complete |
+| Phase 2 | OPNsense firewall and network perimeter | ✅ Complete |
+| Phase 3 | SOC tools — Wazuh, Velociraptor, BookStack | ✅ Complete |
 | Phase 4 | Active Directory — DC-01 + domain setup | 📋 Planned |
 | Phase 5 | Windows endpoints — domain join + logging | 📋 Planned |
 | Phase 6 | Telemetry — agent enrollment + log validation | 📋 Planned |
@@ -98,8 +98,8 @@ Key improvements in v2:
 | Documentation drifted from reality | Design-first approach; docs written before building |
 | Stopped at infrastructure; no analyst work | 5 investigation scenarios + case reports are required |
 | Planned networks never implemented | Only 2 networks (Home LAN + Lab LAN) — intentionally simple |
-| .gitignore was misnamed | .gitignore created as first file in repo |
-| Thin pool storage issues | Strict storage placement rules defined upfront |
+| .gitignore was misnamed | .gitignore created and verified as first file in repo |
+| Thin pool storage issues | Two-disk architecture with strict storage placement rules |
 
 ## Disclaimer
 
