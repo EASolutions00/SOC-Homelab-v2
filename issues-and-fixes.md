@@ -156,6 +156,46 @@ Every problem encountered and resolved during the v2 homelab build.
 - **Lesson:** Docker containers initialize databases on first boot — if the first boot fails, volumes retain broken state. Get everything right BEFORE the first `docker-compose up`
 - **Skill demonstrated:** Container troubleshooting, application configuration, understanding initialization order
 
+## Phase 4 — Active Directory + Storage Swap
+
+### 20. IR-01 Disk Was on HDD — Blocked by Snapshot
+- **Phase:** 4 (Disk swap — IR-01 migration to NVMe)
+- **Symptom:** `qm move-disk 120 virtio0 local-lvm --delete 1` failed with "you can't move a disk with snapshots and delete the source"
+- **Root cause:** `pre-velociraptor-install` snapshot from Phase 3 was never deleted after Velociraptor was validated working. Snapshots create a disk chain — the base disk cannot be deleted while a snapshot references it
+- **Fix:** Deleted the stale snapshot with `qm delsnapshot 120 pre-velociraptor-install`, then re-ran the move — succeeded
+- **Lesson:** Snapshot policy says "delete immediately after successful validation" — this snapshot survived because cleanup was skipped after Velociraptor installed successfully
+- **Skill demonstrated:** LVM thin provisioning, snapshot chain dependencies, understanding why storage operations fail when disk chains exist
+
+### 21. Thin Pool Check Run Inside Guest Instead of on Proxmox Host
+- **Phase:** 4 (Disk swap — post-migration verification)
+- **Symptom:** `lvs` command returned no output or unexpected results when run on IR-01 as iradmin
+- **Root cause:** LVM commands manage the hypervisor's physical storage. A guest VM only sees its own virtual disk — it has no visibility into the host's LVM thin pool
+- **Fix:** Re-ran `lvs -a -o +lv_size,data_percent pve/data` on pve-01 (the Proxmox host) via SSH — returned correct thin pool data at 34.13%
+- **Skill demonstrated:** Understanding the boundary between hypervisor and guest — storage management happens at the host level, not inside VMs
+
+### 22. Windows Setup Showed No Drives During DC-01 Install
+- **Phase:** 4 (DC-01 Windows Server 2025 installation)
+- **Symptom:** Windows installer "Where do you want to install Windows?" screen showed no disks available
+- **Root cause:** Windows does not include VirtIO storage drivers natively. The VM uses a VirtIO SCSI disk, which is invisible to the Windows installer until the correct driver is loaded
+- **Fix:** Clicked "Load driver" in the installer, browsed to the VirtIO ISO (virtio-win-0.1.285.iso), navigated to `vioscsi > 2k25 > amd64`, loaded the Red Hat VirtIO SCSI controller driver — the 60 GB disk appeared immediately
+- **Skill demonstrated:** Understanding paravirtualized storage drivers in KVM/Proxmox environments — standard procedure for any Windows VM on VirtIO
+
+### 23. New SSD fstab Entry Almost Written With Quoted UUID
+- **Phase:** 4 (Disk swap — SSD configuration)
+- **Symptom:** `blkid` output included quotes around the UUID, which were about to be copied directly into `/etc/fstab`
+- **Root cause:** `blkid` outputs `UUID="4047f78c-..."` with double quotes as part of its display format. `/etc/fstab` expects `UUID=4047f78c-...` without quotes. A quoted UUID in fstab causes a mount failure on boot — Proxmox would hang or drop to emergency mode
+- **Fix:** Caught before writing. Removed the bad entry and wrote the correct unquoted format: `UUID=4047f78c-b51a-4a78-b4ff-b9e24d661d34 /mnt/pve/hdd-store ext4 defaults 0 2`
+- **Lesson:** Always compare new fstab entries against existing working entries in the same file — the format difference is immediately visible
+- **Skill demonstrated:** Attention to detail in system configuration files where a single character causes boot failure
+
+### 24. Wazuh Dashboard Credentials Not Available After Restart Cycle
+- **Phase:** 4 (Post-swap service validation)
+- **Symptom:** Could not log into Wazuh Dashboard at https://192.168.58.60 after bringing all VMs back online — password was not in Lab-Secrets-OFFLINE.txt
+- **Root cause:** The Wazuh admin password generated during Phase 3 installation was either not saved or saved incorrectly to the offline secrets file
+- **Fix:** Extracted `wazuh-passwords.txt` from `~/wazuh-install-files.tar` on SOC-01 using `tar -xf ~/wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt` — recovered the original generated password and saved it to Lab-Secrets-OFFLINE.txt
+- **Lesson:** The Wazuh installer stores all generated credentials in a tar file. This is the recovery path. But the real fix is recording credentials at the moment of creation — not after a restart reveals they're missing
+- **Skill demonstrated:** Service credential recovery, understanding where installation artifacts are stored
+
 ---
 
 ## v1 Reference Issues
@@ -191,3 +231,4 @@ These issues occurred during the v1 homelab build and directly informed v2 desig
 - **Symptom:** Main PC cannot ping 10.10.10.x
 - **Root cause:** Home router has no route to 10.10.10.0/24; NAT is one-directional
 - **v2 Impact:** Accepted as design constraint — Lab LAN is intentionally isolated from Home LAN
+

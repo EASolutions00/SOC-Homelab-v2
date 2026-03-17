@@ -7,8 +7,8 @@
 - **CPU:** i5-10500T (6C/12T)
 - **RAM:** 40 GB (38.89 GiB usable)
 - **Storage:**
-  - 256 GB NVMe — Proxmox OS + always-on VM storage (LVM thin pool)
-  - 500 GB HDD — bulk VM storage, ISOs, backups
+- 256 GB NVMe — Proxmox OS + always-on VM storage (LVM thin pool)
+- 512 GB SSD — bulk VM storage, ISOs, backups (replaced HDD during Phase 4)
 - **Role:** Single hypervisor for all lab VMs
 - **IP:** 192.168.58.29
 - **Access:** https://192.168.58.29:8006
@@ -49,10 +49,10 @@
 
 | VM | ID | OS | IP | Storage | Disk | RAM | vCPU | Role | State |
 |----|-----|----|----|---------|------|-----|------|------|-------|
-| DC-01 | 200 | Windows Server 2022 | 10.10.10.5 | HDD | TBD | 4 GB | 2 | AD DS + DNS | On-demand |
-| WS-01 | 210 | Windows 11 Enterprise | 10.10.10.10 | HDD | TBD | 4 GB | 2 | Domain workstation | On-demand |
-| WS-02 | 211 | Windows 11 Enterprise | 10.10.10.11 | HDD | TBD | 4 GB | 2 | Domain workstation | On-demand |
-| ATK-01 | 220 | Kali Linux | 10.10.10.99 | HDD | TBD | 2 GB | 2 | Attacker | On-demand |
+| WS-01 | 210 | Windows 11 Enterprise | 10.10.10.10 | SSD | TBD | 4 GB | 2 | Domain workstation | On-demand |
+| WS-02 | 211 | Windows 11 Enterprise | 10.10.10.11 | SSD | TBD | 4 GB | 2 | Domain workstation | On-demand |
+| ATK-01 | 220 | Kali Linux | 10.10.10.99 | SSD | TBD | 2 GB | 2 | Attacker | On-demand |
+
 
 ### VM Configuration Notes
 
@@ -62,6 +62,7 @@
 | SOC-01 | SeaBIOS | host | Write back | Yes | Yes |
 | IR-01 | SeaBIOS | host | Write back | Yes | Yes |
 | DOC-01 | SeaBIOS | host | Write back | Yes | Yes |
+| DC-01 | SeaBIOS | host | Write back | Yes | Yes |
 
 ### RAM Budget
 
@@ -95,19 +96,28 @@
 ### NVMe Thin Pool (local-lvm — 140.87 GiB total)
 **Allowed:** FW-01, SOC-01, IR-01, DOC-01
 
-**Current usage (post-Phase 3):**
+**Current usage (post-Phase 4):**
 | VM | Disk Size | Notes |
 |----|-----------|-------|
 | FW-01 | 32 GiB | OPNsense + future plugins |
 | SOC-01 | 80 GiB | Wazuh indexer — heaviest I/O |
-| IR-01 | 40 GiB | Velociraptor artifact storage |
+| IR-01 | 40 GiB | Velociraptor — migrated from hdd-store during Phase 4 |
 | DOC-01 | 20 GiB | BookStack — lightweight |
-| **Total provisioned** | **172 GiB** | Thin-provisioned; actual usage ~3 GiB (2.16%) |
+| **Total provisioned** | **172 GiB** | Thin-provisioned; actual usage ~48 GiB (34.25%) |
 
-**Why these VMs on NVMe?** SOC-01 does heavy disk I/O for log indexing. FW-01 must be responsive. IR-01 and DOC-01 were placed on NVMe because thin pool had ample room (2.16% at time of creation).
+**Why these VMs on NVMe?** SOC-01 does heavy disk I/O for log indexing. FW-01 must be responsive. IR-01 and DOC-01 were placed on NVMe because thin pool had ample room. IR-01 was originally on hdd-store and migrated to NVMe during the Phase 4 disk swap to free the old HDD for replacement.
 
-### HDD Store (hdd-store — ~458 GB)
+### SSD Store (hdd-store — ~469 GB, backed by SATA SSD since Phase 4)
 **Allowed:** All on-demand VMs (DC-01, WS-01, WS-02, ATK-01), ISO images, backups, exports
+
+**Note:** The Proxmox storage name remains `hdd-store` for consistency with existing configuration. The backing hardware was replaced from a spinning HDD to a SATA SSD during Phase 4.
+
+**Current usage (post-Phase 4):**
+| VM | Disk Size | Notes |
+|----|-----------|-------|
+| DC-01 | 60 GiB | AD DS + DNS |
+| **Total provisioned** | **60 GiB** | WS-01, WS-02, ATK-01 will be added in later phases |
+
 
 ### Snapshot Policy
 - Take snapshots **only** before major changes

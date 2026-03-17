@@ -34,7 +34,7 @@ By the end of this project, I can confidently explain:
 | SOC-01 | Ubuntu Server 24.04 | 192.168.58.60 | Wazuh SIEM/XDR | Always-on |
 | IR-01 | Ubuntu Server 24.04 | 192.168.58.61 | Velociraptor DFIR | Always-on |
 | DOC-01 | Ubuntu Server 24.04 | 192.168.58.62 | BookStack Documentation | Always-on |
-| DC-01 | Windows Server 2022 | 10.10.10.5 | AD DS + DNS (corp.lab) | On-demand |
+| DC-01 | Windows Server 2025 | 10.10.10.5 | AD DS + DNS (corp.lab) | On-demand |
 | WS-01 | Windows 11 Enterprise | 10.10.10.10 | Domain workstation | On-demand |
 | WS-02 | Windows 11 Enterprise | 10.10.10.11 | Domain workstation | On-demand |
 | ATK-01 | Kali Linux | 10.10.10.99 | Attacker (scenario use only) | On-demand |
@@ -63,8 +63,8 @@ By the end of this project, I can confidently explain:
 | Phase 1 | Proxmox platform + storage + networking | ✅ Complete |
 | Phase 2 | OPNsense firewall and network perimeter | ✅ Complete |
 | Phase 3 | SOC tools — Wazuh, Velociraptor, BookStack | ✅ Complete |
-| Phase 4 | Active Directory — DC-01 + domain setup | 📋 Planned |
-| Phase 5 | Windows endpoints — domain join + logging | 📋 Planned |
+| Phase 4 | Active Directory — DC-01 + domain setup | ✅ Complete |
+| Phase 5 | Windows endpoints — domain join + logging | 📋 Next |
 | Phase 6 | Telemetry — agent enrollment + log validation | 📋 Planned |
 | Phase 7 | Detection — 5 core investigation scenarios | 📋 Planned |
 | Phase 8 | Investigation — Wazuh + Velociraptor workflow | 📋 Planned |
@@ -75,7 +75,7 @@ By the end of this project, I can confidently explain:
 
 This lab is considered complete when:
 
-- [ ] AD deployed with realistic users and groups
+- [x] AD deployed with realistic users and groups
 - [ ] Two workstations domain-joined with Sysmon + PowerShell logging
 - [ ] Sysmon and Windows Security events visible in Wazuh
 - [ ] Velociraptor clients enrolled and collecting artifacts

@@ -33,7 +33,7 @@ In v2, we use exactly two networks because:
 | IP | Host | Role | Status |
 |----|------|------|--------|
 | 10.10.10.1 | FW-01 LAN | OPNsense LAN gateway | Active |
-| 10.10.10.5 | DC-01 | Domain Controller | Planned |
+| 10.10.10.5 | DC-01 | Domain Controller | Active |
 | 10.10.10.10 | WS-01 | Domain workstation | Planned |
 | 10.10.10.11 | WS-02 | Domain workstation | Planned |
 | 10.10.10.99 | ATK-01 | Attacker | Planned |
@@ -44,7 +44,7 @@ In v2, we use exactly two networks because:
 | From | To | Path | Status |
 |------|----|------|--------|
 | Lab LAN → Internet | Via OPNsense NAT | Verified (ping 8.8.8.8 from FW-01) |
-| Lab LAN → Home LAN infra | Via OPNsense NAT | Works (agents reach Wazuh/Velociraptor) |
+| Lab LAN → Home LAN infra | Via OPNsense NAT | Route works (NAT verified — agent enrollment pending Phase 6) |
 | Home LAN → Lab LAN | No route (by design) | Blocked unless port forward configured |
 | Main PC → Infra VMs | Direct on Home LAN | Verified (SSH, HTTPS) |
 | Main PC → Lab LAN VMs | Not direct | Use RDP through OPNsense port forward, or access from LAN-side VM |
