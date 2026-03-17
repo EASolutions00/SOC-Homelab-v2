@@ -49,6 +49,7 @@
 
 | VM | ID | OS | IP | Storage | Disk | RAM | vCPU | Role | State |
 |----|-----|----|----|---------|------|-----|------|------|-------|
+| DC-01 | 200 | Windows Server 2025 | 10.10.10.5 | SSD | 60 GB | 4 GB | 2 | AD DS + DNS | On-demand |
 | WS-01 | 210 | Windows 11 Enterprise | 10.10.10.10 | SSD | TBD | 4 GB | 2 | Domain workstation | On-demand |
 | WS-02 | 211 | Windows 11 Enterprise | 10.10.10.11 | SSD | TBD | 4 GB | 2 | Domain workstation | On-demand |
 | ATK-01 | 220 | Kali Linux | 10.10.10.99 | SSD | TBD | 2 GB | 2 | Attacker | On-demand |
