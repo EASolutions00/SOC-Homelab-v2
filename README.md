@@ -26,18 +26,19 @@ By the end of this project, I can confidently explain:
 - Large-scale enterprise simulation
 - Replacing professional certifications
 
+
 ## Architecture
 
-| VM | OS | IP | Role | State |
-|----|----|----|------|-------|
-| FW-01 | OPNsense | WAN: DHCP / LAN: 10.10.10.1 | Firewall / Router | Always-on | ✅ Built |
-| SOC-01 | Ubuntu Server 24.04 | 192.168.58.60 | Wazuh SIEM/XDR | Always-on | ✅ Built |
-| IR-01 | Ubuntu Server 24.04 | 192.168.58.61 | Velociraptor DFIR | Always-on | ✅ Built |
-| DOC-01 | Ubuntu Server 24.04 | 192.168.58.62 | BookStack Documentation | Always-on | ✅ Built |
-| DC-01 | Windows Server 2025 | 10.10.10.5 | AD DS + DNS (corp.lab) | On-demand | ✅ Built |
-| WS-01 | 210 | Windows 11 Enterprise | Domain joined, Sysmon, audit policies, PS logging | ✅ Built |
-| WS-02 | 211 | Windows 11 Enterprise | Domain joined, Sysmon, audit policies, PS logging | ✅ Built |
-| ATK-01 | Kali Linux | 10.10.10.99 | Attacker (scenario use only) | On-demand | ✅ Built |
+| VM | OS | IP | Role | State | Status |
+|----|----|----|------|-------|--------|
+| FW-01 | OPNsense | WAN: DHCP / LAN: 10.10.10.1 | Firewall / Router | Always-on | Built |
+| SOC-01 | Ubuntu Server 24.04 | 192.168.58.60 | Wazuh SIEM/XDR | Always-on | Built |
+| IR-01 | Ubuntu Server 24.04 | 192.168.58.61 | Velociraptor DFIR | Always-on | Built |
+| DOC-01 | Ubuntu Server 24.04 | 192.168.58.62 | BookStack Documentation | Always-on | Built |
+| DC-01 | Windows Server 2025 | 10.10.10.5 | AD DS + DNS (corp.lab) | On-demand | Built |
+| WS-01 | Windows 11 Enterprise | 10.10.10.10 | Domain workstation (Sysmon, audit policies, PS logging) | On-demand | Built |
+| WS-02 | Windows 11 Enterprise | 10.10.10.11 | Domain workstation (Sysmon, audit policies, PS logging) | On-demand | Built |
+| ATK-01 | Kali Linux | 10.10.10.99 | Attacker (scenario use only) | On-demand | Planned |
 
 ## Network Design
 
@@ -49,7 +50,7 @@ By the end of this project, I can confidently explain:
 | Tool | Purpose | Host |
 |------|---------|------|
 | OPNsense | Network segmentation, firewall logs | FW-01 |
-| Wazuh 4.11 | SIEM / XDR / centralized log analysis | SOC-01 |
+| Wazuh 4.11.2 | SIEM / XDR / centralized log analysis | SOC-01 |
 | Velociraptor 0.75.6 | DFIR / endpoint evidence collection | IR-01 |
 | BookStack | Documentation / runbooks / case notes | DOC-01 |
 | Sysmon | Endpoint telemetry (process, network, file) | WS-01, WS-02, DC-01 |
@@ -59,17 +60,17 @@ By the end of this project, I can confidently explain:
 
 | Phase | Description | Status |
 |-------|-------------|--------|
-| Phase 0 | Define scope, structure, design documents | ✅ Complete |
-| Phase 1 | Proxmox platform + storage + networking | ✅ Complete |
-| Phase 2 | OPNsense firewall and network perimeter | ✅ Complete |
-| Phase 3 | SOC tools — Wazuh, Velociraptor, BookStack | ✅ Complete |
-| Phase 4 | Active Directory — DC-01 + domain setup | ✅ Complete |
-| Phase 5 | Windows endpoints — domain join + logging | ✅ Complete |
-| Phase 6 | Telemetry — agent enrollment + log validation | ✅ Complete |
-| Phase 7 | Detection — 5 core investigation scenarios | 📋 Next |
-| Phase 8 | Investigation — Wazuh + Velociraptor workflow | 📋 Planned |
-| Phase 9 | Knowledge base — runbooks + case reports | 📋 Planned |
-| Phase 10 | Portfolio packaging + interview readiness | 📋 Planned |
+| Phase 0 | Define scope, structure, design documents | Complete |
+| Phase 1 | Proxmox platform + storage + networking | Complete |
+| Phase 2 | OPNsense firewall and network perimeter | Complete |
+| Phase 3 | SOC tools — Wazuh, Velociraptor, BookStack | Complete |
+| Phase 4 | Active Directory + storage swap | Complete |
+| Phase 5 | Windows endpoints — domain join + logging | Complete |
+| Phase 6 | Telemetry — agent enrollment + log validation | Complete |
+| Phase 7 | Detection — 5 core investigation scenarios | Next |
+| Phase 8 | Investigation — Wazuh + Velociraptor workflow | Planned |
+| Phase 9 | Knowledge base — runbooks + case reports | Planned |
+| Phase 10 | Portfolio packaging + interview readiness | Planned |
 
 ## Success Criteria
 
@@ -105,3 +106,4 @@ Key improvements in v2:
 
 This lab is for educational and professional development purposes only.
 All simulated attacks are performed in an isolated environment against systems I own.
+

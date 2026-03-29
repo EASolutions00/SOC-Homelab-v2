@@ -42,7 +42,7 @@ WS-02:
 - VM ID: 211
 - Name: WS-02
 
-Shared settings:
+Shared settings (both VMs):
 - Node: pve-01
 - ISO storage: hdd-store
 - OS type: Microsoft Windows 11/2022/2025
@@ -59,12 +59,23 @@ Shared settings:
 - Disk cache: Write back
 - Discard: checked
 - IO Thread: checked
-- CPU cores: 8
 - CPU type: host
-- RAM: 8 GB
 - Network bridge: vmbr1
 - Network model: VirtIO (paravirtualized)
 - Firewall: checked
+
+Per-VM settings (differ between workstations):
+
+WS-01:
+- CPU cores: 8
+- RAM: 8 GB
+
+WS-02:
+- CPU cores: 2
+- RAM: 4 GB
+
+WS-01 was given more resources because it serves as the primary analyst-facing workstation for scenario testing. WS-02 is a secondary endpoint used for lateral movement targets and does not need the same allocation.
+
 
 CPU type is set to host because Windows 11 checks for SSE4.2, PopCnt, and other features. The default kvm64 does not advertise these and the install would fail or behave incorrectly. host passes through the i5-10500T's full feature set.
 
@@ -391,3 +402,4 @@ Sysmon captures what processes do: creation, network connections, file and regis
 The key technical difference from every previous VM in this lab is the UEFI stack. Windows 11 requires UEFI firmware, TPM 2.0, and Secure Boot, which meant switching from SeaBIOS/i440fx to OVMF/q35 with a virtual TPM. In an interview, I can explain why WS-01 uses a different BIOS and machine type than DC-01 — it demonstrates my understanding of modern platform security requirements rather than just clicking through defaults.
 
 All telemetry is being generated locally on each machine. The next step is deploying Wazuh agents to forward these events to SOC-01 for centralized detection.
+
