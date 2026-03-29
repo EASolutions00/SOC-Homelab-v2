@@ -17,7 +17,7 @@ Build and configure the three blue-team backend servers: Wazuh SIEM (SOC-01), Ve
 | OS | Ubuntu Server 24.04 LTS |
 | BIOS | SeaBIOS |
 | CPU | 4 cores, host type |
-| RAM | 8192 MiB |
+| RAM | 6 GB |
 | Disk | 80 GiB on local-lvm (NVMe), VirtIO Block, Write back cache, Discard on, IO Thread on |
 | Network | vmbr0 (Home LAN), VirtIO |
 | QEMU Agent | Enabled |
@@ -119,7 +119,7 @@ Build and configure the three blue-team backend servers: Wazuh SIEM (SOC-01), Ve
 
 ## Step 3D — Harden All Three Baselines
 
-Applied identical hardening to SOC-01, IR-01, and DOC-01:
+I applied identical hardening to SOC-01, IR-01, and DOC-01:
 
 | Control | Command | Verified |
 |---------|---------|----------|
@@ -136,8 +136,8 @@ Applied identical hardening to SOC-01, IR-01, and DOC-01:
 ## Step 3E — Install Wazuh on SOC-01
 
 ### Pre-Install
-- Snapshot taken: `pre-wazuh-install` (no RAM, disk only)
-- Thin pool at 2.16% before install
+- I took a snapshot: pre-wazuh-install (no RAM, disk only)
+- Thin pool was at 2.16% before the install
 
 ### Installation
 
@@ -201,11 +201,9 @@ Applied identical hardening to SOC-01, IR-01, and DOC-01:
 | Websocket | No |
 | Admin user | admin |
 
-### Issue: GUI Bind Address Defaulted to 127.0.0.1
-Config wizard set GUI bind to 127.0.0.1 — same as v1 Issue #5. Caught during post-config `grep bind_address` check. Changed to 0.0.0.0 in server.config.yaml before starting the service.
 
 ### Issue: Admin Password Lost
-Password set during config wizard was not saved. Fixed with `velociraptor user add admin --role administrator` to reset.
+I didn't save the password set during the config wizard. I fixed it with `velociraptor user add admin --role administrator` to reset.
 
 ### Service Configuration
 
@@ -307,9 +305,9 @@ Docker modifies iptables directly, bypassing UFW. Port 6875 is accessible regard
 
 ## Step 3H — Port Audit
 
-All listening ports verified against UFW rules across all three servers. Every externally-needed port has a UFW rule. Every internal-only port is either localhost-bound or UFW-blocked. No unnecessary exposure.
+I verified all listening ports against UFW (Uncomplicated Firewall) rules across all three servers. Every externally-needed port has a UFW rule. Every internal-only port is either localhost-bound or UFW-blocked. No unnecessary exposure.
 
-Full port audit results documented in `inventory/lab-inventory.md` → Section 6.
+I documented the full port audit results in inventory/lab-inventory.md → Section 6.
 
 ### Cross-Server Summary
 
@@ -362,4 +360,4 @@ All four infrastructure VMs on NVMe thin pool. 2.16% used. Healthy headroom.
 | 3G | Install BookStack on DOC-01 | ✅ |
 | 3H | Document all listening ports | ✅ |
 
-All three SOC backend services are installed, hardened, verified, and accessible. Ready for Phase 4 — Active Directory on DC-01.
+I installed, hardened, and verified all three SOC backend services. They're accessible and ready for Phase 4 — Active Directory on DC-01.

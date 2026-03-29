@@ -229,7 +229,7 @@ Types: deb URIs: http://download.proxmox.com/debian/pve Suites: trixie Component
 | Operating System | Debian GNU/Linux 13 (trixie) |
 | Kernel | Linux 6.17.2-1-pve |
 | Hardware | Dell OptiPlex 3090 |
-| Proxmox VE | 9.1.0 |
+| Proxmox VE | 9.1.1 |
 | pve-manager | 9.1.6 |
 | pve-qemu-kvm | 10.1.2-7 |
 | swtpm | 0.8.0+pve3 (software TPM for Windows 11) |
