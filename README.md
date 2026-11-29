@@ -67,8 +67,8 @@ By the end of this project, I can confidently explain:
 | Phase 4 | Active Directory + storage swap | Complete |
 | Phase 5 | Windows endpoints — domain join + logging | Complete |
 | Phase 6 | Telemetry — agent enrollment + log validation | Complete |
-| Phase 7 | Detection — 5 core investigation scenarios | Next |
-| Phase 8 | Investigation — Wazuh + Velociraptor workflow | Planned |
+| Phase 7 | Detection — 5 core investigation scenarios | In progress (1 of 5) |
+| Phase 8 | Investigation — Wazuh + Velociraptor workflow | Started (Scenario 01) |
 | Phase 9 | Knowledge base — runbooks + case reports | Planned |
 | Phase 10 | Portfolio packaging + interview readiness | Planned |
 

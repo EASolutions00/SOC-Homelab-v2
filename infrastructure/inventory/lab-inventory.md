@@ -151,6 +151,10 @@
 | Rule ID | Level | Description | MITRE | Added |
 |---------|-------|-------------|-------|-------|
 | 100010 | 6 (Informational) | PowerShell Script Block Logging — script block captured (Event 4104) | T1059.001 | Phase 6 |
+| 100020 | 10 (High) | Brute force: built-in rule 60122 (failed logon, Event 4625) fires 5+ times within 120 seconds | T1110.001 | Phase 7 (Scenario 01) |
+| 100021 | 10 (High) | Account lockout (Event 4740): escalates built-in rule 60115 (level 9) | Not recorded | Phase 7 (Scenario 01) |
+
+**Note:** Rules 100020 and 100021 are taken from the Scenario 01 report (`detection-lab/scenarios/01-brute-force-logon/`); their XML is not in this repo. T1110.001 is the technique that report maps the attack to. It names no technique for 100021.
 
 **Planned rules (Phase 7 — Detection Engineering):**
 

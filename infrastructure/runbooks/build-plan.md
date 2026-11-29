@@ -10,9 +10,9 @@
 | 4 | Phase 3 | SOC tools: Wazuh, Velociraptor, BookStack | Phase 2 | ✅ Complete |
 | 5 | Phase 4 | DC-01: AD DS + DNS, domain users, GPO | Phase 2 | ✅ Complete |
 | 6 | Phase 5 | WS-01 + WS-02: domain join, Sysmon, logging | Phase 4 | ✅ Complete |
-| 7 | Phase 6 | Telemetry: agents enrolled, logs validated | Phase 3 + 5 | 📋 Next |
-| 8 | Phase 7 | 5 detection scenarios executed | Phase 6 | 📋 Planned |
-| 9 | Phase 8 | Investigation workflow per scenario | Phase 7 | 📋 Planned |
+| 7 | Phase 6 | Telemetry: agents enrolled, logs validated | Phase 3 + 5 | ✅ Complete |
+| 8 | Phase 7 | 5 detection scenarios executed | Phase 6 | 🔄 In progress (1 of 5) |
+| 9 | Phase 8 | Investigation workflow per scenario | Phase 7 | 🔄 Started (Scenario 01) |
 | 10 | Phase 9 | Runbooks + case reports in BookStack | Phase 8 | 📋 Planned |
 | 11 | Phase 10 | Portfolio packaging + interview prep | Phase 9 | 📋 Planned |
 

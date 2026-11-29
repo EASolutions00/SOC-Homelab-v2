@@ -36,7 +36,7 @@ In v2, we use exactly two networks because:
 | 10.10.10.5 | DC-01 | Domain Controller | Active |
 | 10.10.10.10 | WS-01 | Domain workstation | Active |
 | 10.10.10.11 | WS-02 | Domain workstation | Active |
-| 10.10.10.99 | ATK-01 | Attacker | Planned |
+| 10.10.10.99 | ATK-01 | Attacker | Active |
 | 10.10.10.100–200 | DHCP range | Dynamic clients (managed by OPNsense) | Active |
 
 ## Traffic Flow Rules
