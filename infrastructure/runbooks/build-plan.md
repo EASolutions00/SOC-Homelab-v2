@@ -47,8 +47,25 @@ This is a side project. No rush. But having a target prevents drift:
 
 | Commit | Message | Phase |
 |--------|---------|-------|
-| Initial | Phase 0: Initial project structure, design docs, IP plan, scope defined | Phase 0 |
+| df69321 | Phase 0: project structure, design docs, scope, and success criteria defined | Phase 0 |
+| d7a513e | minor modification for readability of files | Docs |
 | 0feebe0 | Phase 1 Step 1: Fresh Proxmox install verified, added isos/ to gitignore | Phase 1 |
 | 27e67cd | Phase 1 Step 2: HDD wiped, formatted ext4, mounted, fstab tested, registered as Proxmox storage | Phase 1 |
 | fd4d00d | Phase 1 Steps 3-5: vmbr1 created, repos configured, system updated, Phase 1 verified complete | Phase 1 |
+| a51ab10 | Phase 2-3: OPNsense configured, Wazuh/Velociraptor/BookStack installed, all ports verified | Phase 2-3 |
+| 8655024 | Delete phases/build-plan.md | Docs |
 | 54be74d | Phase 2-4: OPNsense, SOC tools, AD seeding verified, SSD swap completed, all docs updated | Phase 2-4 |
+| 1cac27b | Fix: Updated git commit history in build-plan | Docs |
+| 99a57b6 | Update docs through Phase 6 completion | Phase 5-6 |
+| 1d053e1 | Update docs through Phase 6 completion | Phase 5-6 |
+| 61f8a78 | Delete docs directory | Repo layout |
+| 456245c | Reorganize repo: separate infrastructure build from detection lab | Repo layout |
+| 05b22cf | Merge branch 'main' of https://github.com/EASolutions00/SOC-Homelab-v2 | Merge |
+| 880b36d | Move all build documentation into /infrastructure/ subfolder | Repo layout |
+| 0f0dc52 | Complete Phase 6 documentation updates + scaffold detection-lab | Phase 7 (scaffold) |
+| aeb8adb | Fix 10 issues across README, lab-inventory, phase-5-summary | Docs |
+| b93f65c | Mark ATK-01 built, fix the RAM total, add the Scenario 01 report | Phase 7 |
+| 89dedab | Fill in the report author; remove pasted script lines from .gitignore | Docs |
+| d3a67ac | Phase status: Phase 7 in progress (1 of 5), ATK-01 active, rules 100020-21 | Docs |
+
+Listed up to `d3a67ac` (2026-11-30). A commit cannot list its own hash, so the newest commit is always missing here; `git log` shows every commit.

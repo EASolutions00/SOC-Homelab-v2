@@ -44,7 +44,7 @@ In v2, we use exactly two networks because:
 | From | To | Path | Status |
 |------|----|------|--------|
 | Lab LAN → Internet | Via OPNsense NAT | Verified (ping 8.8.8.8 from FW-01) |
-| Lab LAN → Home LAN infra | Via OPNsense NAT | Route works (NAT verified — agent enrollment pending Phase 6) |
+| Lab LAN → Home LAN infra | Via OPNsense NAT | Route works (NAT verified; used by the Wazuh agents and Velociraptor clients on DC-01, WS-01 and WS-02 since Phase 6) |
 | Home LAN → Lab LAN | No route (by design) | Blocked unless port forward configured |
 | Main PC → Infra VMs | Direct on Home LAN | Verified (SSH, HTTPS) |
 | Main PC → Lab LAN VMs | Not direct | Use RDP through OPNsense port forward, or access from LAN-side VM |
