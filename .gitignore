@@ -1,5 +1,3 @@
-# Step 2f: Create .gitignore with correct name (NO extension)
-@"
 # Credentials — NEVER commit
 Lab-Secrets-OFFLINE.txt
 *.credentials
@@ -17,6 +15,6 @@ Thumbs.db
 # Temporary
 *.tmp
 *.bak
-"@ | Out-File -FilePath ".gitignore" -Encoding utf8
+
 # ISO files — too large for Git
 isos/

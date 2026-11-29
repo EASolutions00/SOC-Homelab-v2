@@ -200,6 +200,6 @@ is a standard SOC investigation technique.
 
 ---
 
-**Report prepared by:** [Your Name]
+**Report prepared by:** Elijah Amorsolo
 **Date:** March 31, 2026
 **Classification:** Lab Exercise — Scenario 01 of 05
