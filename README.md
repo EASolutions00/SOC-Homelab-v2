@@ -38,7 +38,7 @@ By the end of this project, I can confidently explain:
 | DC-01 | Windows Server 2025 | 10.10.10.5 | AD DS + DNS (corp.lab) | On-demand | Built |
 | WS-01 | Windows 11 Enterprise | 10.10.10.10 | Domain workstation (Sysmon, audit policies, PS logging) | On-demand | Built |
 | WS-02 | Windows 11 Enterprise | 10.10.10.11 | Domain workstation (Sysmon, audit policies, PS logging) | On-demand | Built |
-| ATK-01 | Kali Linux | 10.10.10.99 | Attacker (scenario use only) | On-demand | Planned |
+| ATK-01 | Kali Linux | 10.10.10.99 | Attacker (scenario use only) | On-demand | Built |
 
 ## Network Design
 

@@ -82,11 +82,12 @@
 | WS-01 | 8 GB |
 | WS-02 | 4 GB |
 | ATK-01 | 2 GB |
-| **Total (all on)** | **~32 GB** |
+| **Total (all on)** | **~34 GB** |
 | **Available** | **40 GB** |
-| **Headroom** | **~8 GB** |
+| **Headroom** | **~6 GB** |
 
-**Note:** ATK-01 and workstations are on-demand. Typical running total is ~20 GB (infra only) to ~32 GB (full lab).
+**Note:** ATK-01 and workstations are on-demand. Typical running total is ~20 GB (infra only) to ~34 GB (full lab).
+
 
 ## 4. VM ID Convention
 
